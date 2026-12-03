@@ -115,7 +115,9 @@ namespace hex {
         result.reserve(getRegistry().size());
         for (const auto &[typeId, data] : getRegistry()) {
             std::ignore = typeId;
-            result.push_back(data);
+            if (data != nullptr) {
+                result.push_back(data);
+            }
         }
         return result;
     }
@@ -165,6 +167,10 @@ namespace hex {
 
     void FileBackedProviderDataRegistry::add(FileBackedProviderDataBase *data) {
         std::lock_guard lock(getRegistryMutex());
+        if (data == nullptr) {
+            return;
+        }
+
         const auto &[it, inserted] = getRegistry().emplace(data->getType().typeId, data);
         if (!inserted)
             throw std::invalid_argument("FileBackedProviderData type ID is already registered: " + it->first);
